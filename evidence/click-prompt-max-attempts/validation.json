@@ -1,0 +1,21 @@
+{
+  "id": "click-prompt-max-attempts",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "nop": {
+    "reward": 0.0,
+    "feature_tests_failed": 4,
+    "feature_tests_passed_on_base": 1,
+    "regression_all_passed": true,
+    "failed_ids": [
+      "tests/test_prompt_max_attempts.py::test_aborts_after_max_invalid_inputs",
+      "tests/test_prompt_max_attempts.py::test_confirmation_mismatch_counts_toward_cap",
+      "tests/test_prompt_max_attempts.py::test_good_answer_before_cap_succeeds",
+      "tests/test_prompt_max_attempts.py::test_one_attempt_allowed_success"
+    ]
+  },
+  "oracle": {
+    "reward": 1.0,
+    "feature_all_passed": true,
+    "regression_all_passed": false
+  }
+}

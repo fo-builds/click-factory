@@ -1,0 +1,25 @@
+{
+  "id": "click-command-aliases",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "nop": {
+    "reward": 0.0,
+    "feature_tests_failed": 8,
+    "feature_tests_passed_on_base": 0,
+    "regression_all_passed": true,
+    "failed_ids": [
+      "tests/test_aliases.py::test_alias_invokes_command",
+      "tests/test_aliases.py::test_aliases_not_listed_as_commands",
+      "tests/test_aliases.py::test_aliases_shown_in_command_help",
+      "tests/test_aliases.py::test_command_without_aliases_works",
+      "tests/test_aliases.py::test_no_alias_invocation_fails_cleanly",
+      "tests/test_aliases.py::test_real_name_still_works",
+      "tests/test_aliases.py::test_real_name_wins_over_alias",
+      "tests/test_aliases.py::test_short_alias_invokes_command"
+    ]
+  },
+  "oracle": {
+    "reward": 1.0,
+    "feature_all_passed": true,
+    "regression_all_passed": true
+  }
+}

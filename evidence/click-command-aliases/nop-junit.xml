@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="1" failures="0" skipped="0" tests="1" time="0.253" timestamp="2026-12-05T06:06:28.531853+00:00" hostname="ws-679a0465f1e4e9d552c18cc2f4d43f3f80b494ca696faf54542b"><testcase classname="" name="tests.test_aliases" time="0.000"><error message="collection failure">tests/test_aliases.py:10: in &lt;module&gt;
+    @cli.command(aliases=["ls", "l"])
+     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:1853: in decorator
+    cmd: Command = command(*args, **kwargs)(f)
+                   ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/decorators.py:248: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'aliases'</error></testcase></testsuite></testsuites>

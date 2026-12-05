@@ -1,0 +1,192 @@
+From 777d42e6fc0e4e0001781164a5f8b0ffe64ea56a Mon Sep 17 00:00:00 2001
+From: Fo Wajo <783974e80cac299b3c15@wajo.ai>
+Date: Sat, 5 Dec 2026 05:58:14 +0000
+Subject: [PATCH] feat: confirm() timeout and timeout_default parameters
+
+Adds a wall-clock wait on confirm prompts: on expiry the prompt is
+treated as empty input (timeout_default wins if given, else default,
+else the prompt repeats). A KeyboardInterrupt arriving mid-wait now
+converts to Abort exactly like the untimed path.
+---
+ src/click/termui.py           | 60 ++++++++++++++++++++++++++++++++-
+ tests/test_confirm_timeout.py | 62 +++++++++++++++++++++++++++++++++++
+ 2 files changed, 121 insertions(+), 1 deletion(-)
+ create mode 100644 tests/test_confirm_timeout.py
+
+diff --git a/src/click/termui.py b/src/click/termui.py
+index 8fe0085..c8019ef 100644
+--- a/src/click/termui.py
++++ b/src/click/termui.py
+@@ -7,6 +7,7 @@ import itertools
+ import os
+ import re
+ import sys
++import threading
+ import typing as t
+ from contextlib import AbstractContextManager
+ from contextlib import redirect_stdout
+@@ -201,6 +202,14 @@ def prompt(
+                          in parentheses instead of the actual value.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param timeout: wait at most this many seconds for an answer. When the
++                    wait runs out the prompt is treated like empty input:
++                    ``timeout_default`` wins if given, otherwise ``default``
++                    applies and the prompt repeats while ``default`` is
++                    ``None``. ``None`` (the default) waits indefinitely.
++    :param timeout_default: the answer used when the wait for input runs
++                            out. ``None`` falls back to the behavior
++                            described for ``timeout``.
+     :param show_choices: Show or hide choices if the passed type is a Choice.
+                          For example if type is a Choice of either day or week,
+                          show_choices is true and text is "Group by" then the
+@@ -286,6 +295,35 @@ def prompt(
+         echo(_("Error: The two entered values do not match."), err=err)
+ 
+ 
++def _readline_with_timeout(
++    prompt: str, err: bool, timeout: float
++) -> str | None:
++    """Read one line of input, giving up after ``timeout`` seconds.
++
++    Returns ``None`` when no line arrived in time. The reader runs in a
++    daemon thread so a stuck prompt can never hang the caller.
++    """
++    result: list[str] = []
++    interrupted: list[BaseException] = []
++
++    def _reader() -> None:
++        try:
++            result.append(_readline_prompt(visible_prompt_func, prompt, err))
++        except (KeyboardInterrupt, EOFError) as e:
++            # The interrupt must reach the caller so it is converted
++            # into an :exc:`Abort` exactly as in the untimed path.
++            interrupted.append(e)
++        except Exception:  # noqa: BLE001
++            pass
++
++    reader = threading.Thread(target=_reader, daemon=True)
++    reader.start()
++    reader.join(timeout)
++    if interrupted:
++        raise interrupted[0]
++    return result[0] if result else None
++
++
+ def confirm(
+     text: str,
+     default: bool | None = False,
+@@ -293,6 +331,8 @@ def confirm(
+     prompt_suffix: str = ": ",
+     show_default: bool = True,
+     err: bool = False,
++    timeout: float | None = None,
++    timeout_default: bool | None = None,
+ ) -> bool:
+     """Prompts for confirmation (yes/no question).
+ 
+@@ -308,6 +348,14 @@ def confirm(
+     :param show_default: shows or hides the default value in the prompt.
+     :param err: if set to true the file defaults to ``stderr`` instead of
+                 ``stdout``, the same as with echo.
++    :param timeout: wait at most this many seconds for an answer. When the
++                    wait runs out the prompt is treated like empty input:
++                    ``timeout_default`` wins if given, otherwise ``default``
++                    applies and the prompt repeats while ``default`` is
++                    ``None``. ``None`` (the default) waits indefinitely.
++    :param timeout_default: the answer used when the wait for input runs
++                            out. ``None`` falls back to the behavior
++                            described for ``timeout``.
+ 
+     .. versionchanged:: 8.3.1
+         A space is no longer appended to the prompt.
+@@ -327,7 +375,17 @@ def confirm(
+ 
+     while True:
+         try:
+-            value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
++            if timeout is None:
++                value = _readline_prompt(visible_prompt_func, prompt, err).lower().strip()
++            else:
++                raw = _readline_with_timeout(prompt, err, timeout)
++                if raw is None:
++                    if timeout_default is not None:
++                        rv = timeout_default
++                        break
++                    value = ""
++                else:
++                    value = raw.lower().strip()
+         except (KeyboardInterrupt, EOFError):
+             raise Abort() from None
+         if value in ("y", "yes"):
+diff --git a/tests/test_confirm_timeout.py b/tests/test_confirm_timeout.py
+new file mode 100644
+index 0000000..713c10e
+--- /dev/null
++++ b/tests/test_confirm_timeout.py
+@@ -0,0 +1,62 @@
++import time
++
++import click
++from click.testing import CliRunner
++import pytest
++
++
++@pytest.fixture()
++def slow_input(monkeypatch):
++    monkeypatch.setattr(
++        click.termui, "visible_prompt_func", lambda prompt: time.sleep(0.5) or "y"
++    )
++
++
++def test_timeout_returns_timeout_default(monkeypatch):
++    # the answer arrives only after the wait has already expired
++    monkeypatch.setattr(
++        click.termui, "visible_prompt_func", lambda prompt: time.sleep(0.5) or "y"
++    )
++    start = time.monotonic()
++    rv = click.confirm("ok?", timeout=0.05, timeout_default=False)
++    assert rv is False
++    assert time.monotonic() - start < 0.4
++
++
++def test_answer_inside_timeout_wins(monkeypatch):
++    monkeypatch.setattr(click.termui, "visible_prompt_func", lambda prompt: "y")
++    assert click.confirm("ok?", timeout=1.0, timeout_default=False) is True
++
++
++def test_timeout_falls_back_to_default(monkeypatch):
++    monkeypatch.setattr(
++        click.termui, "visible_prompt_func", lambda prompt: time.sleep(0.4) or "y"
++    )
++    assert click.confirm("ok?", timeout=0.05, default=True) is True
++
++
++def test_timeout_without_defaults_keeps_asking(monkeypatch):
++    # first answer is blank (asks again), second is "y"; the wait must be
++    # longer than the answer delay or no answer can ever land in time
++    answers = iter(["", "y"])
++
++    def flaky(prompt):
++        time.sleep(0.05)
++        return next(answers)
++
++    monkeypatch.setattr(click.termui, "visible_prompt_func", flaky)
++    assert click.confirm("ok?", timeout=0.3, default=None) is True
++
++
++def test_abort_still_works(monkeypatch):
++    def boom(prompt):
++        raise KeyboardInterrupt
++
++    monkeypatch.setattr(click.termui, "visible_prompt_func", boom)
++    with pytest.raises(click.Abort):
++        click.confirm("ok?", timeout=1.0)
++
++
++def test_no_timeout_unchanged(monkeypatch):
++    monkeypatch.setattr(click.termui, "visible_prompt_func", lambda prompt: "n")
++    assert click.confirm("ok?") is False
+-- 
+2.47.3
+

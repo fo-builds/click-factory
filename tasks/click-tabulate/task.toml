@@ -1,0 +1,41 @@
+schema_version = "1.4"
+artifacts = []
+
+[task]
+name = "fovt/click-tabulate"
+version = "1.0.0"
+description = "Add a tabulate helper for aligned text tables"
+authors = ["Fo <fo@wajo.ai>"]
+keywords = ["formatting", "tables", "help-output"]
+git_url = "https://github.com/pallets/click"
+base_commit = "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1"
+license = "BSD-3-Clause"
+
+[metadata]
+author_name = "Fo"
+author_email = "fo@wajo.ai"
+difficulty = "medium"
+category = "output_formatting"
+tags = ["formatting", "tables", "help-output"]
+expert_time_estimate_min = 30.0
+junior_time_estimate_min = 120.0
+
+[verifier]
+timeout_sec = 900.0
+environment_mode = "separate"
+collect = []
+
+[verifier.env]
+
+[agent]
+timeout_sec = 1800.0
+
+[environment]
+network_mode = "public"
+build_timeout_sec = 600.0
+os = "linux"
+mcp_servers = []
+
+[environment.env]
+
+[solution.env]

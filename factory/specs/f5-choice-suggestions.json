@@ -1,0 +1,18 @@
+{
+  "id": "click-choice-suggestions",
+  "branch": "f5-choice-suggestions",
+  "patch": "patches/f5-choice-suggestions.patch",
+  "test_file": "tests/test_choice_suggestions.py",
+  "regression_files": [
+    "tests/test_types"
+  ],
+  "title": "Choice: suggest the closest valid value on invalid input",
+  "difficulty": "easy",
+  "category": "error_reporting",
+  "tags": [
+    "types",
+    "choices",
+    "error-messages"
+  ],
+  "instruction": "When a user mistypes a `click.Choice` value, the error only lists the valid options and gives no hint at what was meant.\n\nImprove `Choice` error messages: when the invalid value is close to exactly one valid choice (similarity threshold 0.6), append `Did you mean <choice>?` to the existing message. Requirements:\n\n- the near-miss match runs on the normalized forms, so case handling (`case_sensitive=False`) and the context's `token_normalize_func` apply to the search\n- the suggestion shows the original (pre-normalization) choice\n- a distant value gets the unchanged message with no suggestion\n- a valid value never gets a suggestion\n\nAcceptance: `tests/test_choice_suggestions.py` passes without breaking the existing type tests."
+}

@@ -1,0 +1,6 @@
+[
+  "tests/test_prompt_max_attempts.py::test_aborts_after_max_invalid_inputs",
+  "tests/test_prompt_max_attempts.py::test_confirmation_mismatch_counts_toward_cap",
+  "tests/test_prompt_max_attempts.py::test_good_answer_before_cap_succeeds",
+  "tests/test_prompt_max_attempts.py::test_one_attempt_allowed_success"
+]

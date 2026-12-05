@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="4" skipped="0" tests="5" time="0.143" timestamp="2026-12-05T06:06:37.700652+00:00" hostname="ws-679a0465f1e4e9d552c18cc2f4d43f3f80b494ca696faf54542b"><testcase classname="tests.test_prompt_max_attempts" name="test_aborts_after_max_invalid_inputs" time="0.002"><failure message="assert False&#10; +  where False = isinstance(TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;), &lt;class 'click.exceptions.Abort'&gt;)&#10; +    where TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;) = &lt;Result TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;)&gt;.exception&#10; +    and   &lt;class 'click.exceptions.Abort'&gt; = click.Abort">def test_aborts_after_max_invalid_inputs():
+        @click.command()
+        def cmd():
+            click.prompt("num", type=click.INT, max_attempts=3)
+    
+        result = CliRunner().invoke(cmd, input="a\nb\nc\n", standalone_mode=False)
+        assert result.exception is not None
+&gt;       assert isinstance(result.exception, click.Abort)
+E       assert False
+E        +  where False = isinstance(TypeError("prompt() got an unexpected keyword argument 'max_attempts'"), &lt;class 'click.exceptions.Abort'&gt;)
+E        +    where TypeError("prompt() got an unexpected keyword argument 'max_attempts'") = &lt;Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")&gt;.exception
+E        +    and   &lt;class 'click.exceptions.Abort'&gt; = click.Abort
+
+tests/test_prompt_max_attempts.py:13: AssertionError</failure></testcase><testcase classname="tests.test_prompt_max_attempts" name="test_good_answer_before_cap_succeeds" time="0.002"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;)&gt;.exit_code">def test_good_answer_before_cap_succeeds():
+        @click.command()
+        def cmd():
+            click.prompt("num", type=click.INT, max_attempts=3)
+    
+        result = CliRunner().invoke(cmd, input="x\n5\n")
+&gt;       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")&gt;.exit_code
+
+tests/test_prompt_max_attempts.py:23: AssertionError</failure></testcase><testcase classname="tests.test_prompt_max_attempts" name="test_default_unlimited_keeps_asking" time="0.002" /><testcase classname="tests.test_prompt_max_attempts" name="test_confirmation_mismatch_counts_toward_cap" time="0.001"><failure message="assert False&#10; +  where False = isinstance(TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;), &lt;class 'click.exceptions.Abort'&gt;)&#10; +    where TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;) = &lt;Result TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;)&gt;.exception&#10; +    and   &lt;class 'click.exceptions.Abort'&gt; = click.Abort">def test_confirmation_mismatch_counts_toward_cap():
+        @click.command()
+        def cmd():
+            click.prompt("pw", hide_input=True, confirmation_prompt=True, max_attempts=2)
+    
+        result = CliRunner().invoke(cmd, input="s3cret\nnope\ns3cret\nnope\n", standalone_mode=False)
+&gt;       assert isinstance(result.exception, click.Abort)
+E       assert False
+E        +  where False = isinstance(TypeError("prompt() got an unexpected keyword argument 'max_attempts'"), &lt;class 'click.exceptions.Abort'&gt;)
+E        +    where TypeError("prompt() got an unexpected keyword argument 'max_attempts'") = &lt;Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")&gt;.exception
+E        +    and   &lt;class 'click.exceptions.Abort'&gt; = click.Abort
+
+tests/test_prompt_max_attempts.py:43: AssertionError</failure></testcase><testcase classname="tests.test_prompt_max_attempts" name="test_one_attempt_allowed_success" time="0.001"><failure message="assert 1 == 0&#10; +  where 1 = &lt;Result TypeError(&quot;prompt() got an unexpected keyword argument 'max_attempts'&quot;)&gt;.exit_code">def test_one_attempt_allowed_success():
+        @click.command()
+        def cmd():
+            click.prompt("num", type=click.INT, max_attempts=1)
+    
+        result = CliRunner().invoke(cmd, input="7\n")
+&gt;       assert result.exit_code == 0
+E       assert 1 == 0
+E        +  where 1 = &lt;Result TypeError("prompt() got an unexpected keyword argument 'max_attempts'")&gt;.exit_code
+
+tests/test_prompt_max_attempts.py:53: AssertionError</failure></testcase></testsuite></testsuites>

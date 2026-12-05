@@ -1,0 +1,20 @@
+{
+  "id": "click-choice-suggestions",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "nop": {
+    "reward": 0.0,
+    "feature_tests_failed": 3,
+    "feature_tests_passed_on_base": 3,
+    "regression_all_passed": true,
+    "failed_ids": [
+      "tests/test_choice_suggestions.py::test_case_insensitive_near_miss",
+      "tests/test_choice_suggestions.py::test_near_miss_gets_suggestion",
+      "tests/test_choice_suggestions.py::test_token_normalization_respected"
+    ]
+  },
+  "oracle": {
+    "reward": 1.0,
+    "feature_all_passed": true,
+    "regression_all_passed": true
+  }
+}

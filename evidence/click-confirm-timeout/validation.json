@@ -1,0 +1,22 @@
+{
+  "id": "click-confirm-timeout",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "nop": {
+    "reward": 0.0,
+    "feature_tests_failed": 5,
+    "feature_tests_passed_on_base": 1,
+    "regression_all_passed": true,
+    "failed_ids": [
+      "tests/test_confirm_timeout.py::test_abort_still_works",
+      "tests/test_confirm_timeout.py::test_answer_inside_timeout_wins",
+      "tests/test_confirm_timeout.py::test_timeout_falls_back_to_default",
+      "tests/test_confirm_timeout.py::test_timeout_returns_timeout_default",
+      "tests/test_confirm_timeout.py::test_timeout_without_defaults_keeps_asking"
+    ]
+  },
+  "oracle": {
+    "reward": 1.0,
+    "feature_all_passed": true,
+    "regression_all_passed": false
+  }
+}

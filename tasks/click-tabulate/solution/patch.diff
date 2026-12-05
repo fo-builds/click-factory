@@ -1,0 +1,158 @@
+diff --git a/src/click/__init__.py b/src/click/__init__.py
+index a34ab02..c918d54 100644
+--- a/src/click/__init__.py
++++ b/src/click/__init__.py
+@@ -38,6 +38,7 @@ from .exceptions import NoSuchCommand as NoSuchCommand
+ from .exceptions import NoSuchOption as NoSuchOption
+ from .exceptions import UsageError as UsageError
+ from .formatting import HelpFormatter as HelpFormatter
++from .formatting import tabulate as tabulate
+ from .formatting import wrap_text as wrap_text
+ from .globals import get_current_context as get_current_context
+ from .termui import clear as clear
+diff --git a/src/click/formatting.py b/src/click/formatting.py
+index c4aa2de..761a955 100644
+--- a/src/click/formatting.py
++++ b/src/click/formatting.py
+@@ -318,3 +318,74 @@ def join_options(options: cabc.Iterable[str]) -> tuple[str, bool]:
+ 
+     rv.sort(key=lambda x: x[0])
+     return ", ".join(x[1] for x in rv), any_prefix_is_slash
++
++
++def tabulate(
++    rows: cabc.Iterable[cabc.Sequence[object]],
++    headers: cabc.Sequence[object] | None = None,
++    align: str | cabc.Mapping[int, str] | None = None,
++    pad: int = 2,
++) -> str:
++    """Render ``rows`` as a plain-text table and return it as a string.
++
++    Column widths are measured with :func:`term_len`, the same
++    convention click uses when laying out help output. ``align`` either
++    holds one character per column
++    (``"lr"``) or maps a column index to ``"l"``, ``"r"`` or ``"c"``.
++    ``pad`` is the number of spaces between columns.
++    """
++    if pad < 0:
++        raise ValueError("pad must be >= 0")
++
++    def _align_for(col: int) -> str:
++        if align is None:
++            return "l"
++        if isinstance(align, str):
++            return align[col] if col < len(align) else "l"
++        return align.get(col, "l")
++
++    def _render_row(cells: cabc.Sequence[object], widths: cabc.Sequence[int]) -> str:
++        parts = []
++        for col, cell in enumerate(cells):
++            text = "" if cell is None else str(cell)
++            mode = _align_for(col)
++            if mode not in ("l", "r", "c"):
++                raise ValueError(f"invalid alignment mode: {mode!r}")
++            fill = max(widths[col] - term_len(text), 0)
++            if mode == "r":
++                text = " " * fill + text
++            elif mode == "c":
++                left = fill // 2
++                text = " " * left + text + " " * (fill - left)
++            else:
++                text = text + " " * fill
++            parts.append(text)
++        return (" " * pad).join(parts).rstrip()
++
++    table_rows = [[("" if cell is None else str(cell)) for cell in row] for row in rows]
++    if headers is not None:
++        header_row = [("" if cell is None else str(cell)) for cell in headers]
++    else:
++        header_row = None
++
++    column_count = max(
++        [len(r) for r in table_rows] + ([len(header_row)] if header_row else [])
++        or [0]
++    )
++    table_rows = [r + [""] * (column_count - len(r)) for r in table_rows]
++    if header_row:
++        header_row = header_row + [""] * (column_count - len(header_row))
++
++    all_rows = ([header_row] if header_row else []) + table_rows
++    widths = [
++        max((term_len(row[col]) for row in all_rows if col < len(row)), default=0)
++        for col in range(column_count)
++    ]
++
++    lines = []
++    if header_row:
++        lines.append(_render_row(header_row, widths))
++        lines.append(_render_row(["-" * widths[c] for c in range(column_count)], widths))
++    for row in table_rows:
++        lines.append(_render_row(row, widths))
++    return "\n".join(lines)
+diff --git a/tests/test_tabulate.py b/tests/test_tabulate.py
+new file mode 100644
+index 0000000..ed01d5e
+--- /dev/null
++++ b/tests/test_tabulate.py
+@@ -0,0 +1,61 @@
++import pytest
++
++import click
++
++
++def test_tabulate_basic_alignment():
++    out = click.tabulate([["name", "qty"], ["cake", "3"]])
++    assert out.splitlines() == ["name  qty", "cake  3"]
++
++
++def test_tabulate_numeric_right_align():
++    out = click.tabulate(
++        [["item", "qty"], ["cake", "3"], ["coffee beans", "42"]],
++        align="lr",
++    )
++    assert out.splitlines() == [
++        "item          qty",
++        "cake            3",
++        "coffee beans   42",
++    ]
++
++
++def test_tabulate_headers_and_separator():
++    out = click.tabulate([["cake", "3"]], headers=["item", "qty"])
++    assert out.splitlines() == ["item  qty", "----  ---", "cake  3"]
++
++
++def test_tabulate_center_align_mapping():
++    out = click.tabulate([["ab", "c"], ["d", "ef"]], align={1: "c"})
++    assert out.splitlines() == ["ab  c", "d   ef"]
++
++
++def test_tabulate_widths_follow_term_len():
++    # term_len counts characters (minus control chars), matching the
++    # convention click uses when laying out help output.
++    out = click.tabulate([["\u4f60\u597d", "x"], ["abc", "y"]])
++    assert out.splitlines() == ["\u4f60\u597d   x", "abc  y"]
++
++
++def test_tabulate_ragged_rows_padded():
++    out = click.tabulate([["a", "b", "c"], ["only-one"]])
++    assert out.splitlines() == ["a         b  c", "only-one"]
++
++
++def test_tabulate_empty_rows_returns_empty_string():
++    assert click.tabulate([]) == ""
++
++
++def test_tabulate_none_cells_render_empty():
++    out = click.tabulate([["a", None]])
++    assert out.splitlines() == ["a"]
++
++
++def test_tabulate_rejects_bad_align():
++    with pytest.raises(ValueError):
++        click.tabulate([["a"]], align="x")
++
++
++def test_tabulate_rejects_negative_pad():
++    with pytest.raises(ValueError):
++        click.tabulate([["a"]], pad=-1)

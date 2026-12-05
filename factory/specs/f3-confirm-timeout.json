@@ -1,0 +1,12 @@
+{
+  "id": "click-confirm-timeout",
+  "branch": "f3-confirm-timeout",
+  "patch": "patches/f3-confirm-timeout.patch",
+  "test_file": "tests/test_confirm_timeout.py",
+  "regression_files": ["tests/test_termui.py"],
+  "title": "confirm(): wait for an answer with timeout and timeout_default",
+  "difficulty": "medium",
+  "category": "interactive_prompts",
+  "tags": ["termui", "prompts", "timeout"],
+  "instruction": "`click.confirm` waits indefinitely for an answer, which hangs scripts and background jobs.\n\nAdd `timeout` and `timeout_default` parameters to `click.confirm`:\n\n- `timeout`: wait at most this many seconds for an answer. When the wait runs out, treat it as empty input: `timeout_default` wins if given, otherwise `default` applies, otherwise the prompt repeats.\n- `timeout=None` (the default) waits indefinitely, exactly as today.\n- An interrupt arriving while the timed wait is in progress must convert to `Abort` exactly like the untimed path.\n- An answer that arrives within the wait must win over the timeout.\n\nAcceptance: `tests/test_confirm_timeout.py` passes without breaking the existing confirm behavior."
+}

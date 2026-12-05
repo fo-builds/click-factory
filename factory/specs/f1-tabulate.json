@@ -1,0 +1,12 @@
+{
+  "id": "click-tabulate",
+  "branch": "f1-tabulate",
+  "patch": "patches/f1-tabulate.patch",
+  "test_file": "tests/test_tabulate.py",
+  "regression_files": ["tests/test_formatting.py"],
+  "title": "Add a tabulate helper for aligned text tables",
+  "difficulty": "medium",
+  "category": "output_formatting",
+  "tags": ["formatting", "tables", "help-output"],
+  "instruction": "The `click` CLI library needs a way to render aligned text tables, for commands that tabulate data in their output and help text.\n\nAdd a `tabulate` helper in `click/formatting.py` and expose it as `click.tabulate`. It must:\n\n- measure column widths from the cell contents and cap total width to the terminal width\n- right-align numeric cells by default, left-align everything else\n- accept a per-column alignment mapping (left/right/center)\n- render an optional headers row followed by a separator line\n- pad ragged rows (short rows get empty trailing cells)\n- render `None` cells as empty strings\n- raise `ValueError` on an unknown alignment name or a negative padding\n\nAn agent should be able to implement this by reading the existing formatting utilities in `click/formatting.py`. Acceptance: `tests/test_tabulate.py` passes without breaking the existing formatting tests."
+}

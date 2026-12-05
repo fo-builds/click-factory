@@ -1,0 +1,130 @@
+From e3446c1697de6a9084f6c6b621b2290a0bd29d21 Mon Sep 17 00:00:00 2001
+From: Fo Wajo <783974e80cac299b3c15@wajo.ai>
+Date: Sat, 5 Dec 2026 06:00:08 +0000
+Subject: [PATCH] feat: Choice suggestions on invalid values
+
+When a value misses every choice but is close to one, the error now
+suggests it ("Did you mean ...?") using normalized matching, so case
+handling and token normalization apply. Distant values get the
+unchanged message.
+---
+ src/click/types.py               | 31 ++++++++++++++++-
+ tests/test_choice_suggestions.py | 60 ++++++++++++++++++++++++++++++++
+ 2 files changed, 90 insertions(+), 1 deletion(-)
+ create mode 100644 tests/test_choice_suggestions.py
+
+diff --git a/src/click/types.py b/src/click/types.py
+index 5d11e9f..8bfd00f 100644
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -465,11 +465,40 @@ class Choice(ParamType[_ValueT_co], t.Generic[_ValueT_co]):
+         .. versionadded:: 8.2
+         """
+         choices_str = ", ".join(map(repr, self._normalized_mapping(ctx=ctx).values()))
+-        return ngettext(
++        message = ngettext(
+             "{value!r} is not {choice}.",
+             "{value!r} is not one of {choices}.",
+             len(self.choices),
+         ).format(value=value, choice=choices_str, choices=choices_str)
++        closest = self._closest_choice(value, ctx)
++        if closest is not None:
++            message = (
++                f"{message} "
++                + _("Did you mean {suggestion}?").format(suggestion=repr(closest))
++            )
++        return message
++
++    def _closest_choice(self, value: t.Any, ctx: Context | None) -> _ValueT_co | None:
++        """Return the choice closest to an invalid value, or ``None``.
++
++        Compares the normalized forms so case handling and token
++        normalization apply to the search too. Only a genuinely near
++        match (at least 60% similar) is offered.
++        """
++        import difflib
++
++        normalized_mapping = self._normalized_mapping(ctx=ctx)
++        normed_value = self.normalize_choice(choice=value, ctx=ctx)
++        matches = difflib.get_close_matches(
++            normed_value, list(normalized_mapping.values()), n=1, cutoff=0.6
++        )
++        if not matches:
++            return None
++        return next(
++            original
++            for original, normalized in normalized_mapping.items()
++            if normalized == matches[0]
++        )
+ 
+     def __repr__(self) -> str:
+         return _("Choice({choices})").format(choices=list(self.choices))
+diff --git a/tests/test_choice_suggestions.py b/tests/test_choice_suggestions.py
+new file mode 100644
+index 0000000..3e9c7f6
+--- /dev/null
++++ b/tests/test_choice_suggestions.py
+@@ -0,0 +1,60 @@
++import click
++import pytest
++from click.testing import CliRunner
++
++
++@pytest.fixture()
++def color_cmd():
++    @click.command()
++    @click.option("--color", type=click.Choice(["red", "green", "blue"]))
++    def cmd(color):
++        click.echo(color)
++
++    return cmd
++
++
++def test_near_miss_gets_suggestion(color_cmd):
++    result = CliRunner().invoke(color_cmd, ["--color", "rede"])
++    assert result.exit_code != 0
++    assert "Did you mean 'red'?" in result.output
++
++
++def test_far_miss_gets_no_suggestion(color_cmd):
++    result = CliRunner().invoke(color_cmd, ["--color", "zzzz"])
++    assert result.exit_code != 0
++    assert "Did you mean" not in result.output
++    assert "is not one of" in result.output
++
++
++def test_valid_choice_still_wins(color_cmd):
++    result = CliRunner().invoke(color_cmd, ["--color", "green"])
++    assert result.exit_code == 0
++    assert result.output.strip() == "green"
++
++
++def test_case_insensitive_near_miss():
++    @click.command()
++    @click.option(
++        "--color", type=click.Choice(["red", "green"], case_sensitive=False)
++    )
++    def cmd(color):
++        click.echo(color)
++
++    result = CliRunner().invoke(cmd, ["--color", "REDE"])
++    assert "Did you mean 'red'?" in result.output
++
++
++def test_exact_match_bypasses_suggestion(color_cmd):
++    result = CliRunner().invoke(color_cmd, ["--color", "blue"])
++    assert result.exit_code == 0
++    assert "Did you mean" not in result.output
++
++
++def test_token_normalization_respected():
++    @click.command(context_settings={"token_normalize_func": str.lower})
++    @click.option("--color", type=click.Choice(["RED", "GREEN"]))
++    def cmd(color):
++        click.echo(color)
++
++    result = CliRunner().invoke(cmd, ["--color", "GREN"])
++    assert "Did you mean 'GREEN'?" in result.output
+-- 
+2.47.3
+

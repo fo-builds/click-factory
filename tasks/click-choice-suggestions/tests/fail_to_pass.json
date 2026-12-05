@@ -1,0 +1,5 @@
+[
+  "tests/test_choice_suggestions.py::test_case_insensitive_near_miss",
+  "tests/test_choice_suggestions.py::test_near_miss_gets_suggestion",
+  "tests/test_choice_suggestions.py::test_token_normalization_respected"
+]

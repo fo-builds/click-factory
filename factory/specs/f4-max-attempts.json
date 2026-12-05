@@ -1,0 +1,12 @@
+{
+  "id": "click-prompt-max-attempts",
+  "branch": "f4-max-attempts",
+  "patch": "patches/f4-max-attempts.patch",
+  "test_file": "tests/test_prompt_max_attempts.py",
+  "regression_files": ["tests/test_termui.py"],
+  "title": "prompt(): cap invalid retries with max_attempts",
+  "difficulty": "easy",
+  "category": "interactive_prompts",
+  "tags": ["termui", "validation", "retry"],
+  "instruction": "`click.prompt` re-prompts forever while the answer keeps failing validation, which can loop a script indefinitely.\n\nAdd a `max_attempts` parameter to `click.prompt`:\n\n- after this many failed validation attempts (type conversion failures or mismatched confirmation prompts), print `Error: Maximum of N attempts reached.` and raise `Abort`\n- a valid answer given before the cap is reached succeeds normally\n- `max_attempts=None` (the default) keeps the existing unlimited retry behavior\n\nAcceptance: `tests/test_prompt_max_attempts.py` passes without breaking the existing prompt behavior."
+}

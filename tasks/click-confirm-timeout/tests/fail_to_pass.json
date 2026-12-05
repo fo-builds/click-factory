@@ -1,0 +1,7 @@
+[
+  "tests/test_confirm_timeout.py::test_abort_still_works",
+  "tests/test_confirm_timeout.py::test_answer_inside_timeout_wins",
+  "tests/test_confirm_timeout.py::test_timeout_falls_back_to_default",
+  "tests/test_confirm_timeout.py::test_timeout_returns_timeout_default",
+  "tests/test_confirm_timeout.py::test_timeout_without_defaults_keeps_asking"
+]

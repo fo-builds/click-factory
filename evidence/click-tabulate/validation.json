@@ -1,0 +1,27 @@
+{
+  "id": "click-tabulate",
+  "base_commit": "cf19179e8e2fd54c601378cec9e0d21bb12b6fb1",
+  "nop": {
+    "reward": 0.0,
+    "feature_tests_failed": 10,
+    "feature_tests_passed_on_base": 0,
+    "regression_all_passed": true,
+    "failed_ids": [
+      "tests/test_tabulate.py::test_tabulate_basic_alignment",
+      "tests/test_tabulate.py::test_tabulate_center_align_mapping",
+      "tests/test_tabulate.py::test_tabulate_empty_rows_returns_empty_string",
+      "tests/test_tabulate.py::test_tabulate_headers_and_separator",
+      "tests/test_tabulate.py::test_tabulate_none_cells_render_empty",
+      "tests/test_tabulate.py::test_tabulate_numeric_right_align",
+      "tests/test_tabulate.py::test_tabulate_ragged_rows_padded",
+      "tests/test_tabulate.py::test_tabulate_rejects_bad_align",
+      "tests/test_tabulate.py::test_tabulate_rejects_negative_pad",
+      "tests/test_tabulate.py::test_tabulate_widths_follow_term_len"
+    ]
+  },
+  "oracle": {
+    "reward": 1.0,
+    "feature_all_passed": true,
+    "regression_all_passed": true
+  }
+}

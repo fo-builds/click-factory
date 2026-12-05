@@ -1,0 +1,10 @@
+[
+  "tests/test_aliases.py::test_alias_invokes_command",
+  "tests/test_aliases.py::test_aliases_not_listed_as_commands",
+  "tests/test_aliases.py::test_aliases_shown_in_command_help",
+  "tests/test_aliases.py::test_command_without_aliases_works",
+  "tests/test_aliases.py::test_no_alias_invocation_fails_cleanly",
+  "tests/test_aliases.py::test_real_name_still_works",
+  "tests/test_aliases.py::test_real_name_wins_over_alias",
+  "tests/test_aliases.py::test_short_alias_invokes_command"
+]

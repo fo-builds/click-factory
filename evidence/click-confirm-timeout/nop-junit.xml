@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="5" skipped="0" tests="6" time="0.125" timestamp="2026-12-05T06:06:32.416066+00:00" hostname="ws-679a0465f1e4e9d552c18cc2f4d43f3f80b494ca696faf54542b"><testcase classname="tests.test_confirm_timeout" name="test_timeout_returns_timeout_default" time="0.001"><failure message="TypeError: confirm() got an unexpected keyword argument 'timeout'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7d7ef98cd0&gt;
+
+    def test_timeout_returns_timeout_default(monkeypatch):
+        # the answer arrives only after the wait has already expired
+        monkeypatch.setattr(
+            click.termui, "visible_prompt_func", lambda prompt: time.sleep(0.5) or "y"
+        )
+        start = time.monotonic()
+&gt;       rv = click.confirm("ok?", timeout=0.05, timeout_default=False)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: confirm() got an unexpected keyword argument 'timeout'
+
+tests/test_confirm_timeout.py:21: TypeError</failure></testcase><testcase classname="tests.test_confirm_timeout" name="test_answer_inside_timeout_wins" time="0.001"><failure message="TypeError: confirm() got an unexpected keyword argument 'timeout'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7d7ecd2a90&gt;
+
+    def test_answer_inside_timeout_wins(monkeypatch):
+        monkeypatch.setattr(click.termui, "visible_prompt_func", lambda prompt: "y")
+&gt;       assert click.confirm("ok?", timeout=1.0, timeout_default=False) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: confirm() got an unexpected keyword argument 'timeout'
+
+tests/test_confirm_timeout.py:28: TypeError</failure></testcase><testcase classname="tests.test_confirm_timeout" name="test_timeout_falls_back_to_default" time="0.001"><failure message="TypeError: confirm() got an unexpected keyword argument 'timeout'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7d7ecbcf90&gt;
+
+    def test_timeout_falls_back_to_default(monkeypatch):
+        monkeypatch.setattr(
+            click.termui, "visible_prompt_func", lambda prompt: time.sleep(0.4) or "y"
+        )
+&gt;       assert click.confirm("ok?", timeout=0.05, default=True) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: confirm() got an unexpected keyword argument 'timeout'
+
+tests/test_confirm_timeout.py:35: TypeError</failure></testcase><testcase classname="tests.test_confirm_timeout" name="test_timeout_without_defaults_keeps_asking" time="0.001"><failure message="TypeError: confirm() got an unexpected keyword argument 'timeout'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7d7ecd0690&gt;
+
+    def test_timeout_without_defaults_keeps_asking(monkeypatch):
+        # first answer is blank (asks again), second is "y"; the wait must be
+        # longer than the answer delay or no answer can ever land in time
+        answers = iter(["", "y"])
+    
+        def flaky(prompt):
+            time.sleep(0.05)
+            return next(answers)
+    
+        monkeypatch.setattr(click.termui, "visible_prompt_func", flaky)
+&gt;       assert click.confirm("ok?", timeout=0.3, default=None) is True
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: confirm() got an unexpected keyword argument 'timeout'
+
+tests/test_confirm_timeout.py:48: TypeError</failure></testcase><testcase classname="tests.test_confirm_timeout" name="test_abort_still_works" time="0.001"><failure message="TypeError: confirm() got an unexpected keyword argument 'timeout'">monkeypatch = &lt;_pytest.monkeypatch.MonkeyPatch object at 0x7f7d7ecc02d0&gt;
+
+    def test_abort_still_works(monkeypatch):
+        def boom(prompt):
+            raise KeyboardInterrupt
+    
+        monkeypatch.setattr(click.termui, "visible_prompt_func", boom)
+        with pytest.raises(click.Abort):
+&gt;           click.confirm("ok?", timeout=1.0)
+E           TypeError: confirm() got an unexpected keyword argument 'timeout'
+
+tests/test_confirm_timeout.py:57: TypeError</failure></testcase><testcase classname="tests.test_confirm_timeout" name="test_no_timeout_unchanged" time="0.001" /></testsuite></testsuites>
